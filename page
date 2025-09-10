@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中秋海鮮饗宴・單品訂購網頁</title>
+    <style>
+        body {
+            font-family: '微軟正黑體', 'Microsoft JhengHei', Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            /* 增加底部內邊距，避免內容被固定區塊遮擋 */
+            padding-bottom: 120px;
+            background-color: #f8f8f8;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        }
+        h1, h2, h3 {
+            text-align: center;
+            color: #8B4513; /* 土棕色 */
+        }
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 5px;
+        }
+        .intro {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+            color: #555;
+        }
+        .shipping-promo {
+            background-color: #D2B48C; /* 淺棕色 */
+            color: #fff;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 5px;
+            margin-bottom: 30px;
+        }
+        .product-section {
+            margin-bottom: 40px;
+        }
+        .product-section h2 {
+            border-bottom: 2px solid #D2B48C;
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+            text-align: left;
+            color: #6a403a;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+            vertical-align: middle;
+        }
+        th {
+            background-color: #8B4513;
+            color: white;
+            font-weight: bold;
+            text-align: center;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .control-btn {
+            width: 30px;
+            height: 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            background-color: #5cb85c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .control-btn:hover {
+            background-color: #449d44;
+        }
+        .quantity-display {
+            width: 30px;
+            text-align: center;
+            font-size: 1em;
+            font-weight: bold;
+        }
+        /* 固定在底部的訂單總覽區塊 */
+        .fixed-summary {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #fff;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000; /* 確保它在最上層 */
+            border-top: 2px solid #D2B48C;
+        }
+        .summary-info {
+            display: flex;
+            gap: 20px;
+            font-size: 1.2em;
+        }
+        .summary-info span {
+            font-weight: bold;
+        }
+        .order-btn {
+            padding: 12px 25px;
+            font-size: 1.1em;
+            background-color: #8B4513;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .order-btn:hover {
+            background-color: #6a403a;
+        }
+        .contact-info {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ccc;
+        }
+        .signature {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: #888;
+        }
+
+        /* 彈出視窗 (Modal) 相關樣式 */
+        .modal-container {
+            display: none; /* 預設隱藏 */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+            text-align: left;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-size: 2em;
+            color: #aaa;
+            cursor: pointer;
+        }
+        .modal-close:hover {
+            color: #555;
+        }
+        
+        .modal-content h2 {
+            text-align: center;
+            border-bottom: 2px solid #8B4513;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        
+        /* Modal內的表格樣式 */
+        .modal-order-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .modal-order-table th, .modal-order-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        .modal-order-table th {
+            background-color: #f2f2f2;
+        }
+        .modal-total {
+            text-align: right;
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-top: 20px;
+            color: #1e3a8a;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>中秋海鮮饗宴・單品訂購網頁</h1>
+    <p class="intro">中秋月圓，正是親友相聚、烤肉團圓的好時節。我們為您嚴選多樣化的頂級海鮮單品，從烤肉必備的魚類、鮮蝦，到各式丸類，應有盡有。現在就挑選最美味的食材，讓您的中秋烤肉派對或家庭聚餐更加豐盛。</p>
+
+    <div class="shipping-promo">
+        中秋限定優惠：單筆訂單**滿兩千免運**！
+    </div>
+    <hr>
+
+    <div class="product-section">
+        <h2>魚類單品</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>品項</th>
+                    <th>規格</th>
+                    <th>售價</th>
+                    <th>數量</th>
+                </tr>
+            </thead>
+            <tbody id="fish-table">
+                <tr data-name="白鯧" data-spec="400g/尾" data-price="600"><td>白鯧</td><td>400g/尾</td><td>600</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="白鯧" data-spec="500g/尾" data-price="850"><td>白鯧</td><td>500g/尾</td><td>850</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="白鯧" data-spec="700g/尾" data-price="1300"><td>白鯧</td><td>700g/尾</td><td>1300</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="黃金鯧" data-spec="400g/尾" data-price="300"><td>黃金鯧</td><td>400g/尾</td><td>300</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="龍虎石斑" data-spec="400g/尾" data-price="350"><td>龍虎石斑</td><td>400g/尾</td><td>350</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="龍虎石斑" data-spec="500g/尾" data-price="380"><td>龍虎石斑</td><td>500g/尾</td><td>380</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="龍虎石斑" data-spec="600g/尾" data-price="400"><td>龍虎石斑</td><td>600g/尾</td><td>400</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="金目鱸魚" data-spec="500g/尾" data-price="200"><td>金目鱸魚</td><td>500g/尾</td><td>200</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="午仔魚(全魚)" data-spec="350g/尾" data-price="350"><td>午仔魚(全魚)</td><td>350g/尾</td><td>350</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="午仔魚(蝴蝶切)" data-spec="200g/尾" data-price="220"><td>午仔魚(蝴蝶切)</td><td>200g/尾</td><td>220</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="午仔魚(蝴蝶切)" data-spec="250g/尾" data-price="250"><td>午仔魚(蝴蝶切)</td><td>250g/尾</td><td>250</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="午仔魚(蝴蝶切)" data-spec="350g/尾" data-price="360"><td>午仔魚(蝴蝶切)</td><td>350g/尾</td><td>360</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="爆卵香魚" data-spec="360g/包" data-price="360"><td>爆卵香魚</td><td>360g/包</td><td>360</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="香魚(公)" data-spec="500g/包" data-price="240"><td>香魚(公)</td><td>500g/包</td><td>240</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="特級秋刀魚(4-5尾)" data-spec="500g/包" data-price="200"><td>特級秋刀魚(4-5尾)</td><td>500g/包</td><td>200</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="野生黑喉魚" data-spec="400g/尾" data-price="400"><td>野生黑喉魚</td><td>400g/尾</td><td>400</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="野生赤宗" data-spec="350g/尾" data-price="300"><td>野生赤宗</td><td>350g/尾</td><td>300</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="野生赤筆" data-spec="350g/尾" data-price="300"><td>野生赤筆</td><td>350g/尾</td><td>300</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="product-section">
+        <h2>魚類切片與清肉</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>品項</th>
+                    <th>規格</th>
+                    <th>售價</th>
+                    <th>數量</th>
+                </tr>
+            </thead>
+            <tbody id="fillet-table">
+                <tr data-name="龍膽石斑切片" data-spec="300g/包" data-price="400"><td>龍膽石斑切片</td><td>300g/包</td><td>400</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="龍虎石斑清肉" data-spec="200g/包" data-price="270"><td>龍虎石斑清肉</td><td>200g/包</td><td>270</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="龍虎石斑切塊" data-spec="200g/包" data-price="250"><td>龍虎石斑切塊</td><td>200g/包</td><td>250</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="金目鱸魚清肉" data-spec="300g/包" data-price="200"><td>金目鱸魚清肉</td><td>300g/包</td><td>200</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="白帶魚切塊" data-spec="300g/包" data-price="200"><td>白帶魚切塊</td><td>300g/包</td><td>200</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="鬼頭刀菲力" data-spec="250g/包" data-price="200"><td>鬼頭刀菲力</td><td>250g/包</td><td>200</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="鯛魚片" data-spec="200g/包" data-price="120"><td>鯛魚片</td><td>200g/包</td><td>120</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="比目魚切片" data-spec="350g/包" data-price="280"><td>比目魚切片</td><td>350g/包</td><td>280</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="鮭魚輪切片" data-spec="300g/包" data-price="260"><td>鮭魚輪切片</td><td>300g/包</td><td>260</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="product-section">
+        <h2>鯖魚與虱目魚</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>品項</th>
+                    <th>規格</th>
+                    <th>售價</th>
+                    <th>數量</th>
+                </tr>
+            </thead>
+            <tbody id="saba-milkfish-table">
+                <tr data-name="薄鹽花鯖魚" data-spec="400g/包" data-price="130"><td>薄鹽花鯖魚</td><td>400g/包</td><td>130</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="挪威薄鹽鯖魚片" data-spec="200g/包" data-price="90"><td>挪威薄鹽鯖魚片</td><td>200g/包</td><td>90</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="挪威薄鹽鯖魚片" data-spec="230g/包" data-price="120"><td>挪威薄鹽鯖魚片</td><td>230g/包</td><td>120</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="台灣薄鹽鯖魚片" data-spec="160g/包" data-price="60"><td>台灣薄鹽鯖魚片</td><td>160g/包</td><td>60</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="去刺整尾虱目魚" data-spec="600g/包" data-price="220"><td>去刺整尾虱目魚</td><td>600g/包</td><td>220</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="去刺虱目魚肚" data-spec="140g/包" data-price="100"><td>去刺虱目魚肚</td><td>140g/包</td><td>100</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="去刺虱目魚肚" data-spec="200g/包" data-price="150"><td>去刺虱目魚肚</td><td>200g/包</td><td>150</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="去刺虱目魚肚" data-spec="240g/包" data-price="180"><td>去刺虱目魚肚</td><td>240g/包</td><td>180</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="去刺虱目魚肚(超大)" data-spec="300g/包" data-price="210"><td>去刺虱目魚肚(超大)</td><td>300g/包</td><td>210</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="虱目魚柳" data-spec="200g/包" data-price="100"><td>虱目魚柳</td><td>200g/包</td><td>100</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="虱目魚皮" data-spec="300g/包" data-price="100"><td>虱目魚皮</td><td>300g/包</td><td>100</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="product-section">
+        <h2>軟體類與加工品</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>品項</th>
+                    <th>規格</th>
+                    <th>售價</th>
+                    <th>數量</th>
+                </tr>
+            </thead>
+            <tbody id="squid-processing-table">
+                <tr data-name="生凍小卷" data-spec="250g/盒" data-price="150"><td>生凍小卷</td><td>250g/盒</td><td>150</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="生凍咪卷" data-spec="250g/盒" data-price="100"><td>生凍咪卷</td><td>250g/盒</td><td>100</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="軟絲" data-spec="400g/包" data-price="200"><td>軟絲</td><td>400g/包</td><td>200</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="軟絲" data-spec="500g/包" data-price="280"><td>軟絲</td><td>500g/包</td><td>280</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="軟絲" data-spec="600g/包" data-price="350"><td>軟絲</td><td>600g/包</td><td>350</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="透抽(1-2尾)" data-spec="300g/包" data-price="200"><td>透抽(1-2尾)</td><td>300g/包</td><td>200</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="透抽(1-3尾)" data-spec="400g/包" data-price="270"><td>透抽(1-3尾)</td><td>400g/包</td><td>270</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="澎湖船凍透抽(2入)" data-spec="300g/包" data-price="200"><td>澎湖船凍透抽(2入)</td><td>300g/包</td><td>200</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="澎湖白金土魠魚切片" data-spec="250g/包" data-price="400"><td>澎湖白金土魠魚切片</td><td>250g/包</td><td>400</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="熟魩仔魚" data-spec="120g/盒" data-price="120"><td>熟魩仔魚</td><td>120g/盒</td><td>120</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="智利生鮑魚(2入)" data-spec="220g/包" data-price="350"><td>智利生鮑魚(2入)</td><td>220g/包</td><td>350</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="鮮凍九孔鮑" data-spec="300g/包" data-price="390"><td>鮮凍九孔鮑</td><td>300g/包</td><td>390</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="生干貝(M) (26-30顆)" data-spec="1000g/盒" data-price="2500"><td>生干貝(M) (26-30顆)</td><td>1000g/盒</td><td>2500</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="生干貝" data-spec="220g/包" data-price="400"><td>生干貝</td><td>220g/包</td><td>400</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="product-section">
+        <h2>蝦蟹與丸類</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>品項</th>
+                    <th>規格</th>
+                    <th>售價</th>
+                    <th>數量</th>
+                </tr>
+            </thead>
+            <tbody id="shrimp-balls-table">
+                <tr data-name="澎湖明蝦禮盒(5-6尾)" data-spec="450g/盒" data-price="1180"><td>澎湖明蝦禮盒(5-6尾)</td><td>450g/盒</td><td>1180</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="白蝦(大)" data-spec="600g/盒" data-price="430"><td>白蝦(大)</td><td>600g/盒</td><td>430</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="台東海水白蝦" data-spec="300g/盒" data-price="280"><td>台東海水白蝦</td><td>300g/盒</td><td>280</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="台東海水開背蝦仁" data-spec="300g/包" data-price="360"><td>台東海水開背蝦仁</td><td>300g/包</td><td>360</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="白蝦仁" data-spec="200g/盒" data-price="240"><td>白蝦仁</td><td>200g/盒</td><td>240</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="風乾櫻花蝦" data-spec="50g/盒" data-price="200"><td>風乾櫻花蝦</td><td>50g/盒</td><td>200</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="鬼頭刀魚丸" data-spec="400g/包" data-price="150"><td>鬼頭刀魚丸</td><td>400g/包</td><td>150</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="虱目魚漿" data-spec="600g/包" data-price="150"><td>虱目魚漿</td><td>600g/包</td><td>150</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="虱目魚丸" data-spec="300g/包" data-price="60"><td>虱目魚丸</td><td>300g/包</td><td>60</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="花枝丸" data-spec="300g/包" data-price="100"><td>花枝丸</td><td>300g/包</td><td>100</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="手工花枝丸" data-spec="400g/包" data-price="250"><td>手工花枝丸</td><td>400g/包</td><td>250</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="澎湖花枝丸" data-spec="250g/包" data-price="200"><td>澎湖花枝丸</td><td>250g/包</td><td>200</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="澎湖花枝排" data-spec="300g/包" data-price="200"><td>澎湖花枝排</td><td>300g/包</td><td>200</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="澎湖現撈海菜" data-spec="150g/包" data-price="60"><td>澎湖現撈海菜</td><td>150g/包</td><td>60</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="海鮮卷" data-spec="350g/包" data-price="150"><td>海鮮卷</td><td>350g/包</td><td>150</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="龍蝦沙拉" data-spec="250g/包" data-price="120"><td>龍蝦沙拉</td><td>250g/包</td><td>120</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="府城蝦捲" data-spec="320g/盒" data-price="130"><td>府城蝦捲</td><td>320g/盒</td><td>130</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="飛魚卵香腸(約5條)" data-spec="300g/包" data-price="200"><td>飛魚卵香腸(約5條)</td><td>300g/包</td><td>200</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="黃金魚塊" data-spec="1000g /包" data-price="450"><td>黃金魚塊</td><td>1000g /包</td><td>450</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="蒲燒鰻" data-spec="330g/包" data-price="500"><td>蒲燒鰻</td><td>330g/包</td><td>500</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="蒲燒鰻" data-spec="250g/包" data-price="450"><td>蒲燒鰻</td><td>250g/包</td><td>450</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="蒲燒鰻" data-spec="200g/包" data-price="400"><td>蒲燒鰻</td><td>200g/包</td><td>400</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+                <tr data-name="蒲燒鰻" data-spec="143g/包" data-price="350"><td>蒲燒鰻</td><td>143g/包</td><td>350</td><td><div class="quantity-control"><button class="control-btn decrement-btn">-</button><span class="quantity-display">0</span><button class="control-btn increment-btn">+</button></div></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <hr>
+    
+    <div class="contact-info">
+        <h3>訂購與聯絡資訊</h3>
+        <p>
+            **電話：** (02) 1234-5678<br>
+            **電子信箱：** info@seafood.com<br>
+            **官方網站：** www.seafood.com.tw
+        </p>
+    </div>
+
+    <div class="signature">
+        <p>© 2023 你的公司名稱</p>
+    </div>
+</div>
+
+<div class="fixed-summary">
+    <div class="summary-info">
+        <span id="total-quantity">總數量：0</span>
+        <span id="total-price">總金額：NT$ 0</span>
+    </div>
+    <button id="show-order-btn" class="order-btn">顯示訂單</button>
+</div>
+
+<div id="order-modal" class="modal-container">
+    <div class="modal-content">
+        <span id="modal-close" class="modal-close">&times;</span>
+        <h2>您的訂單明細</h2>
+        <table class="modal-order-table">
+            <thead>
+                <tr>
+                    <th>品項</th>
+                    <th>數量</th>
+                    <th>小計</th>
+                </tr>
+            </thead>
+            <tbody id="modal-order-list">
+                </tbody>
+        </table>
+        <div id="modal-total" class="modal-total">總金額：NT$ 0</div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const productTableContainer = document.querySelector('.container');
+        const showOrderBtn = document.getElementById('show-order-btn');
+        const orderModal = document.getElementById('order-modal');
+        const modalCloseBtn = document.getElementById('modal-close');
+        const totalQuantityDisplay = document.getElementById('total-quantity');
+        const totalPriceDisplay = document.getElementById('total-price');
+        const modalOrderList = document.getElementById('modal-order-list');
+        const modalTotalDisplay = document.getElementById('modal-total');
+
+        const cart = {};
+
+        productTableContainer.addEventListener('click', function(event) {
+            if (event.target.classList.contains('increment-btn') || event.target.classList.contains('decrement-btn')) {
+                const row = event.target.closest('tr');
+                const quantityDisplay = row.querySelector('.quantity-display');
+
+                const productName = row.dataset.name;
+                const productSpec = row.dataset.spec;
+                const productPrice = parseFloat(row.dataset.price);
+                const productId = `${productName}-${productSpec}`;
+
+                if (!cart[productId]) {
+                    cart[productId] = {
+                        name: productName,
+                        spec: productSpec,
+                        price: productPrice,
+                        quantity: 0
+                    };
+                }
+
+                if (event.target.classList.contains('increment-btn')) {
+                    cart[productId].quantity++;
+                } else if (event.target.classList.contains('decrement-btn')) {
+                    if (cart[productId].quantity > 0) {
+                        cart[productId].quantity--;
+                    }
+                }
+
+                quantityDisplay.textContent = cart[productId].quantity;
+
+                if (cart[productId].quantity === 0) {
+                    delete cart[productId];
+                }
+
+                updateFixedSummary();
+            }
+        });
+        
+        // 點擊「顯示訂單」按鈕，打開彈出視窗並更新內容
+        showOrderBtn.addEventListener('click', function() {
+            updateModalOrderList();
+            orderModal.style.display = 'flex';
+        });
+
+        // 點擊關閉按鈕，關閉彈出視窗
+        modalCloseBtn.addEventListener('click', function() {
+            orderModal.style.display = 'none';
+        });
+        
+        // 點擊視窗外區域，關閉彈出視窗
+        orderModal.addEventListener('click', function(event) {
+            if (event.target === orderModal) {
+                orderModal.style.display = 'none';
+            }
+        });
+
+        function updateFixedSummary() {
+            let grandTotal = 0;
+            let totalQuantity = 0;
+
+            for (const productId in cart) {
+                const item = cart[productId];
+                grandTotal += item.price * item.quantity;
+                totalQuantity += item.quantity;
+            }
+            
+            totalQuantityDisplay.textContent = `總數量：${totalQuantity}`;
+            totalPriceDisplay.textContent = `總金額：NT$ ${grandTotal}`;
+        }
+        
+        function updateModalOrderList() {
+            modalOrderList.innerHTML = '';
+            let grandTotal = 0;
+
+            if (Object.keys(cart).length === 0) {
+                const emptyRow = document.createElement('tr');
+                emptyRow.innerHTML = `<td colspan="3" style="text-align: center;">您的購物車是空的。</td>`;
+                modalOrderList.appendChild(emptyRow);
+            } else {
+                for (const productId in cart) {
+                    const item = cart[productId];
+                    const subtotal = item.price * item.quantity;
+                    grandTotal += subtotal;
+
+                    const newRow = document.createElement('tr');
+                    newRow.innerHTML = `
+                        <td>${item.name} (${item.spec})</td>
+                        <td>${item.quantity}</td>
+                        <td>NT$ ${subtotal}</td>
+                    `;
+                    modalOrderList.appendChild(newRow);
+                }
+            }
+            
+            modalTotalDisplay.textContent = `總金額：NT$ ${grandTotal}`;
+        }
+    });
+</script>
+
+</body>
+</html>
